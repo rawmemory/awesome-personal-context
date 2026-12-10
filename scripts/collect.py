@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import re
 import subprocess
@@ -41,7 +42,7 @@ GITHUB_QUERIES: List[Tuple[str, str]] = [
     ('"lifelog" OR "lifelogging" OR "screen history" in:name,description stars:>=50', "capture"),
     ('"meeting notes" local in:name,description stars:>=80', "capture"),
     ('"context layer" in:name,description stars:>=50', "enterprise"),
-    ('"context rot" OR "llm wiki" OR "personal knowledge" MCP in:name,description stars:>=30', "compilers"),
+    ('"context rot" OR "llm wiki" OR "context compression" in:name,description stars:>=30', "compilers"),
 ]
 
 HN_QUERIES: List[Tuple[str, str]] = [
@@ -250,16 +251,7 @@ def fetch_arxiv_candidates(days: int, max_results: int) -> Tuple[List[Dict[str, 
         )
         url = f"https://export.arxiv.org/api/query?{qs}"
         try:
-            xml_text = ""
-            for attempt in range(2):
-                try:
-                    xml_text = http_get_text(url, timeout=20)
-                    break
-                except urllib.error.HTTPError as he:
-                    if he.code == 429 and attempt == 0:
-                        time.sleep(5.0)
-                        continue
-                    raise
+            xml_text = http_get_text(url, timeout=10)
             root = ET.fromstring(xml_text)
             for entry in root.findall("a:entry", ns):
                 raw_id = (entry.findtext("a:id", "", ns) or "").strip()
@@ -434,28 +426,41 @@ def fetch_url_metadata(raw_url: str) -> Dict[str, Any]:
     )
 
 
+def _fetch_repo_stats(repo: str) -> Tuple[str, Optional[int], Optional[bool]]:
+    try:
+        r = gh_api_json(f"repos/{repo}")
+        return repo, r.get("stargazers_count"), bool(r.get("archived"))
+    except Exception:
+        return repo, None, None
+
+
 def refresh_github_stars(paths: List[Path]) -> int:
     updated = 0
     for p in paths:
         data = load_json(p, {"items": []})
-        changed = False
-        for it in data.get("items") or []:
+        items = data.get("items") or []
+        repo_map: Dict[str, List[Dict[str, Any]]] = {}
+        for it in items:
+            # Refresh all published catalog items; for inbox only fill missing star counts
+            if p == INBOX_PATH and isinstance(it.get("stars"), int):
+                continue
             repo = it.get("repo") or extract_github_repo(it.get("url") or "")
-            if not repo:
-                continue
-            try:
-                r = gh_api_json(f"repos/{repo}")
-                new_stars = r.get("stargazers_count")
-                archived = bool(r.get("archived"))
-                if isinstance(new_stars, int) and it.get("stars") != new_stars:
-                    it["stars"] = new_stars
-                    changed = True
-                    updated += 1
-                if archived and it.get("status") != "archived":
-                    it["status"] = "archived"
-                    changed = True
-            except Exception:
-                continue
+            if repo:
+                repo_map.setdefault(repo, []).append(it)
+        if not repo_map:
+            continue
+
+        changed = False
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for repo, new_stars, archived in pool.map(_fetch_repo_stats, list(repo_map.keys())):
+                for it in repo_map[repo]:
+                    if isinstance(new_stars, int) and it.get("stars") != new_stars:
+                        it["stars"] = new_stars
+                        changed = True
+                        updated += 1
+                    if archived and it.get("status") != "archived":
+                        it["status"] = "archived"
+                        changed = True
         if changed:
             data["updated_at"] = utc_today() if p == CATALOG_PATH else utc_now_iso()
             save_json_atomic(p, data)
