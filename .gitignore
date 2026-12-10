@@ -1,0 +1,6 @@
+# Internal human-review workbench state (never publish pending queue or private rejection notes)
+.review-state/
+__pycache__/
+*.pyc
+.DS_Store
+*.log
