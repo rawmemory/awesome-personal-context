@@ -159,7 +159,7 @@ def fetch_github_candidates(days: int, per_query: int) -> Tuple[List[Dict[str, A
                             "category": cat,
                             "kind": "github",
                             "summary": desc or "No GitHub description provided.",
-                            "why_it_matters": f"Discovered via GitHub query ({query.split()[0]}).",
+                            "why_it_matters": "",
                             "local_first": infer_local_first(desc, "github"),
                             "license": lic,
                             "status": "archived" if archived else "active",
@@ -214,8 +214,8 @@ def fetch_hn_candidates(days: int, min_points: int) -> Tuple[List[Dict[str, Any]
                             "secondary_label": f"HN ({points} pts)" if story_url != hn_url else "",
                             "category": cat,
                             "kind": "github" if gh_repo else "hn",
-                            "summary": f"HN discussion ({points} pts, {comments} comments) matching '{query}'.",
-                            "why_it_matters": "Verify whether this represents a pure personal context tool, consumption case, or failure mode.",
+                            "summary": f"HN discussion ({points} pts, {comments} comments).",
+                            "why_it_matters": "",
                             "local_first": infer_local_first(title, "github" if gh_repo else "hn"),
                             "status": "case-study" if cat in {"consumption", "graveyard"} else "active",
                             "metric_label": f"{points} pts / {comments} comments",
@@ -273,7 +273,7 @@ def fetch_arxiv_candidates(days: int, max_results: int) -> Tuple[List[Dict[str, 
                             "category": cat,
                             "kind": "paper",
                             "summary": summary[:280].rstrip() + ("…" if len(summary) > 280 else ""),
-                            "why_it_matters": "Recent arXiv paper discovered automatically — review relevance to personal context.",
+                            "why_it_matters": "",
                             "local_first": "n/a",
                             "status": "research",
                             "metric_label": f"arXiv:{arxiv_id_clean}",
@@ -311,6 +311,8 @@ def fetch_arxiv_candidates(days: int, max_results: int) -> Tuple[List[Dict[str, 
                 if not landing:
                     continue
                 cat = infer_category(title, "", "consumption")
+                arxiv_m = re.search(r"arxiv\.org/abs/([0-9]+\.[0-9]+)", landing)
+                metric = f"arXiv:{arxiv_m.group(1)}" if arxiv_m else "Paper"
                 candidates.append(
                     sanitize_item(
                         {
@@ -319,11 +321,11 @@ def fetch_arxiv_candidates(days: int, max_results: int) -> Tuple[List[Dict[str, 
                             "url": landing,
                             "category": cat,
                             "kind": "paper",
-                            "summary": f"Discovered via OpenAlex fallback ({pub}).",
-                            "why_it_matters": "Recent research paper discovered automatically — review relevance to personal context.",
+                            "summary": title,
+                            "why_it_matters": "",
                             "local_first": "n/a",
                             "status": "research",
-                            "metric_label": f"Paper · {pub}",
+                            "metric_label": metric,
                             "source_type": "openalex",
                             "discovered_at": pub,
                             "review_status": "pending",

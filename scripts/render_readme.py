@@ -144,7 +144,7 @@ def render_readme_text(catalog: Dict[str, Any]) -> str:
                 meta_parts = [p for p in [it.get("channels"), it.get("storage")] if p]
                 meta = md_escape(" · ".join(meta_parts)) if meta_parts else "—"
                 st = STATUS_BADGE.get(it["status"], it["status"])
-                note_parts = [md_escape(it["summary"])]
+                note_parts = [p for p in [md_escape(it["summary"])] if p]
                 if it.get("why_it_matters"):
                     note_parts.append(f"**Note**: {md_escape(it['why_it_matters'])}")
                 lines.append(f"| {proj} | {signal} | {local} | {meta} | {st} | {' '.join(note_parts)} |")
@@ -154,13 +154,14 @@ def render_readme_text(catalog: Dict[str, Any]) -> str:
             for it in cat_items:
                 proj = format_links(it)
                 signal = format_stars(it)
+                disc = md_escape(it.get("discovered_at") or "")
                 if signal == "—":
-                    signal = md_escape(it.get("discovered_at") or "—")
-                elif it.get("discovered_at") and it["kind"] in {"paper", "hn", "article"}:
-                    signal = f"{signal} · {md_escape(it['discovered_at'])}"
+                    signal = disc or "—"
+                elif disc and it["kind"] in {"paper", "hn", "article"} and disc not in signal:
+                    signal = f"{signal} · {disc}"
                 kind_label = it["kind"].upper() if it["kind"] == "hn" else it["kind"].capitalize()
                 st = STATUS_BADGE.get(it["status"], it["status"])
-                note_parts = [md_escape(it["summary"])]
+                note_parts = [p for p in [md_escape(it["summary"])] if p]
                 if it.get("why_it_matters"):
                     note_parts.append(f"**Takeaway**: {md_escape(it['why_it_matters'])}")
                 lines.append(f"| {proj} | {signal} | {kind_label} | {st} | {' '.join(note_parts)} |")
