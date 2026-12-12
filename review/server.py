@@ -27,6 +27,7 @@ from schema import (  # noqa: E402
     README_PATH,
     REJECTED_PATH,
     RUNS_LOG_PATH,
+    STAGES,
     ensure_review_state_files,
     load_json,
     normalize_url,
@@ -96,6 +97,7 @@ def build_state_payload() -> Dict[str, Any]:
     return {
         "repo": GITHUB_ORG_REPO,
         "categories": CATEGORIES,
+        "stages": STAGES,
         "inbox": inbox_items,
         "catalog": catalog_items,
         "rejected": rejected_items,
@@ -173,6 +175,7 @@ def update_inbox_item(payload: Dict[str, Any]) -> Dict[str, Any]:
                 "secondary_url",
                 "secondary_label",
                 "category",
+                "stages",
                 "kind",
                 "summary",
                 "why_it_matters",
@@ -198,6 +201,51 @@ def update_inbox_item(payload: Dict[str, Any]) -> Dict[str, Any]:
     inbox["items"] = items
     inbox["updated_at"] = utc_now_iso()
     save_json_atomic(INBOX_PATH, inbox)
+    return {"ok": True, "state": build_state_payload()}
+
+
+def update_catalog_item(payload: Dict[str, Any]) -> Dict[str, Any]:
+    ensure_review_state_files()
+    item_id = str(payload.get("id") or "").strip()
+    if not item_id:
+        raise ValueError("Missing item id")
+    catalog = load_json(CATALOG_PATH, {"schema_version": 1, "items": []})
+    items = catalog.get("items") or []
+    found = False
+    for idx, it in enumerate(items):
+        if it.get("id") == item_id:
+            merged = dict(it)
+            editable = [
+                "title",
+                "url",
+                "secondary_url",
+                "secondary_label",
+                "category",
+                "stages",
+                "kind",
+                "summary",
+                "why_it_matters",
+                "channels",
+                "local_first",
+                "storage",
+                "license",
+                "status",
+                "metric_label",
+            ]
+            for k in editable:
+                if k in payload:
+                    merged[k] = payload[k]
+            if "stars" in payload:
+                merged["stars"] = payload["stars"]
+            items[idx] = sanitize_item(merged, keep_review_fields=False)
+            found = True
+            break
+    if not found:
+        raise KeyError(f"Catalog item not found: {item_id}")
+    catalog["items"] = items
+    catalog["updated_at"] = utc_today()
+    save_json_atomic(CATALOG_PATH, catalog)
+    render_to_disk()
     return {"ok": True, "state": build_state_payload()}
 
 
@@ -357,7 +405,7 @@ def git_commit_and_push(commit_message: str = "", create_remote_if_missing: bool
     # Ensure README.md matches catalog.json before committing
     render_to_disk()
 
-    rc, _, err = run_cmd(["git", "add", "README.md", "data/catalog.json", "CONTRIBUTING.md", "LICENSE", ".gitignore", "scripts", "review", "tests"])
+    rc, _, err = run_cmd(["git", "add", "README.md", "README.zh-CN.md", "assets", "data/catalog.json", "CONTRIBUTING.md", "LICENSE", ".gitignore", "scripts", "review", "tests"])
     if rc != 0:
         raise RuntimeError(f"git add failed: {err}")
 
@@ -470,6 +518,20 @@ class ReviewHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, preview_publish_readme())
             return
 
+        if path == "/assets/context-loop-board.svg":
+            svg_path = REPO_ROOT / "assets" / "context-loop-board.svg"
+            if not svg_path.exists():
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "SVG board not generated yet"})
+                return
+            data = svg_path.read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
 
     def do_POST(self) -> None:
@@ -488,6 +550,10 @@ class ReviewHandler(BaseHTTPRequestHandler):
                     return
                 if path == "/api/inbox/update":
                     res = update_inbox_item(body)
+                    self._send_json(HTTPStatus.OK, res)
+                    return
+                if path == "/api/catalog/update":
+                    res = update_catalog_item(body)
                     self._send_json(HTTPStatus.OK, res)
                     return
                 if path == "/api/rejected/restore":

@@ -13,6 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 sys.path.insert(0, str(REPO_ROOT / "review"))
 
+import render_board  # noqa: E402
 import render_readme  # noqa: E402
 import schema  # noqa: E402
 import server as review_server  # noqa: E402
@@ -77,6 +78,11 @@ class TestPureContextRules(unittest.TestCase):
         self.assertIn("EverOS", md)
         self.assertIn("14,081★", md)
         self.assertNotIn("PRIVATE_SECRET_NOTE_DO_NOT_LEAK", md)
+        svg = render_board.render_board_svg(catalog)
+        self.assertTrue(svg.startswith("<svg"))
+        self.assertIn("COLLECT CONTEXT", svg)
+        self.assertIn("UPDATE MEMORY", svg)
+        self.assertIn("EverOS", svg)
 
 
 class TestReviewWorkbenchAPI(unittest.TestCase):
@@ -230,6 +236,10 @@ class TestReviewWorkbenchAPI(unittest.TestCase):
         readme_disk = review_server.README_PATH.read_text(encoding="utf-8")
         self.assertIn("EverOS", readme_disk)
         self.assertNotIn("INTERNAL_ONLY", readme_disk)
+
+        # 5b. Edit published catalog item stages via /api/catalog/update
+        upd = self._req("/api/catalog/update", {"id": "everos", "stages": ["collect", "distill", "consume", "update"]})
+        self.assertEqual(upd["state"]["catalog"][0]["stages"], ["collect", "distill", "consume", "update"])
 
         # 6. Restore rejected back to pending & unpublish published item
         restored = self._req("/api/rejected/restore", {"id": "spam-item"})

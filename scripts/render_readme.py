@@ -4,17 +4,23 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from render_board import render_board_svg, truncate  # noqa: E402
 from schema import (  # noqa: E402
     CATALOG_PATH,
     CATEGORIES,
     README_PATH,
+    REPO_ROOT,
+    STAGES,
     load_json,
     sanitize_item,
     utc_today,
 )
+
+README_ZH_PATH = REPO_ROOT / "README.zh-CN.md"
+BOARD_SVG_PATH = REPO_ROOT / "assets" / "context-loop-board.svg"
 
 STATUS_BADGE = {
     "active": "Active",
@@ -48,6 +54,12 @@ def format_stars(item: Dict[str, Any]) -> str:
     return md_escape(metric) if metric else "—"
 
 
+def format_stage_pills(stages: List[str]) -> str:
+    s_set = set(stages or [])
+    labels = [f"`{st['code']}`" for st in STAGES if st["id"] in s_set]
+    return " ".join(labels) if labels else "—"
+
+
 def format_links(item: Dict[str, Any]) -> str:
     title = md_escape(item["title"])
     url = item["url"]
@@ -60,64 +72,141 @@ def format_links(item: Dict[str, Any]) -> str:
 
 
 def sort_items(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    def key_fn(it: Dict[str, Any]):
-        stars = it.get("stars")
-        has_stars = 0 if isinstance(stars, int) else 1
-        star_val = -(stars or 0)
-        date_val = it.get("discovered_at") or ""
-        return (has_stars, star_val, "" if has_stars == 0 else date_val, it["title"].lower())
-
-    # For evidence/papers without stars, sort newest first then title
-    with_stars = sorted([i for i in items if isinstance(i.get("stars"), int)], key=lambda x: (-int(x["stars"]), x["title"].lower()))
-    without_stars = sorted([i for i in items if not isinstance(i.get("stars"), int)], key=lambda x: (x.get("discovered_at") or "", x["title"].lower()), reverse=True)
+    with_stars = sorted(
+        [i for i in items if isinstance(i.get("stars"), int)],
+        key=lambda x: (-int(x["stars"]), x["title"].lower()),
+    )
+    without_stars = sorted(
+        [i for i in items if not isinstance(i.get("stars"), int)],
+        key=lambda x: (x.get("discovered_at") or "", x["title"].lower()),
+        reverse=True,
+    )
     return with_stars + without_stars
 
 
-def render_readme_text(catalog: Dict[str, Any]) -> str:
-    raw_items = catalog.get("items") or []
-    items = [sanitize_item(i) for i in raw_items]
+def render_readme_text(catalog: Dict[str, Any], lang: str = "en") -> str:
+    items = [sanitize_item(i) for i in (catalog.get("items") or [])]
     updated_at = catalog.get("updated_at") or utc_today()
 
     by_cat: Dict[str, List[Dict[str, Any]]] = {c["id"]: [] for c in CATEGORIES}
+    stage_counts: Dict[str, int] = {s["id"]: 0 for s in STAGES}
     for it in items:
         by_cat[it["category"]].append(it)
+        for s in it.get("stages") or []:
+            if s in stage_counts:
+                stage_counts[s] += 1
     for cid in by_cat:
         by_cat[cid] = sort_items(by_cat[cid])
 
     total = len(items)
-    lines: List[str] = [
-        "# Awesome Personal Context",
-        "",
-        "[![Awesome](https://awesome.re/badge.svg)](https://awesome.re) "
-        "[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](LICENSE) "
-        f"![Entries](https://img.shields.io/badge/Reviewed_Entries-{total}-111111) "
-        f"![Last Updated](https://img.shields.io/badge/Updated-{updated_at.replace('-', '--')}-444444)",
-        "",
-        "A strictly curated, human-reviewed catalog of **pure Personal Context** systems — from multi-channel personal capture and local-first memory engines to downstream consumption evidence and honest failure modes.",
-        "",
-        "> **Transparency Note**: Maintained as an open, neutral market research catalog by the [Raw Memory](https://rawmemory.app) team. Every entry is manually reviewed before publication; Raw Memory itself is listed under the exact same objective criteria as every other project.",
-        "",
-        "---",
-        "",
-        "## Strict Scope & Exclusion Policy",
-        "",
-        "Most \"context\" and \"memory\" lists mix in general agent frameworks, chat apps, and RAG tutorials. This catalog enforces a hard boundary:",
-        "",
-        "- **Included**: Personal data capture & lifelogging, dedicated memory/context storage & retrieval engines, personal knowledge/code context compilers, context protocols & diagnostics, empirical **context consumption** evidence, and documented **failure modes / pivots / graveyards**.",
-        "- **Excluded**: General-purpose AI agent runtimes & desktop AI OSes (e.g., OpenClaw, Claude Code, Hermes, Rowboat), generic workflow orchestrators (n8n), generic web scrapers, and marketing pages without primary sources.",
-        "",
-        "---",
-        "",
-        "## Contents",
-        "",
-    ]
+    zh = lang == "zh"
+
+    if zh:
+        lines: List[str] = [
+            "# Awesome Personal Context（个人上下文精选图谱）",
+            "",
+            "[English](README.md) · **简体中文**",
+            "",
+            "[![Awesome](https://awesome.re/badge.svg)](https://awesome.re) "
+            "[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](LICENSE) "
+            f"![Entries](https://img.shields.io/badge/Reviewed_Entries-{total}-111111) "
+            f"![Last Updated](https://img.shields.io/badge/Updated-{updated_at.replace('-', '--')}-444444)",
+            "",
+            "一份严格人工审核、**只收纯 Personal Context** 的开源图谱，围绕 **「01 收集 Context → 02 沉淀 Memory → 03 消费 Memory → 04 更新 Memory」** 四大闭环板块持续追踪竞品、消费实证与反面教训。",
+            "",
+            "> **透明声明**：由 [Raw Memory](https://rawmemory.app) 团队作为中立开放研究库持续维护。每条数据均经人工把关后入库，Raw Memory 本身与所有同行按完全相同的客观标准收录。",
+            "",
+            "---",
+            "",
+            "## 四板块闭环全景看板（自动生成）",
+            "",
+            "![Personal Context 4-Stage Closed-Loop Board](assets/context-loop-board.svg)",
+            "",
+            "| 板块 | 英文 | 已覆盖条目 | 核心职责 |",
+            "| :--- | :--- | ---: | :--- |",
+        ]
+        for st in STAGES:
+            lines.append(f"| **{st['zh']}** | {st['title']} | {stage_counts[st['id']]} | {st['desc']} |")
+        lines.extend([
+            "",
+            "> 表格中的 **Loop** 列标注该项目覆盖的闭环阶段：`01` 收集 Context · `02` 沉淀 Memory · `03` 消费 Memory · `04` 更新 Memory。",
+            "",
+            "---",
+            "",
+            "## 严格收录与剔除边界",
+            "",
+            "- **收录**：个人多通道采集、纯记忆/上下文引擎、知识/Wiki/代码上下文编译器、个人上下文协议与退化诊断、下游消费实证论文/产品、停更墓地与反面案例。",
+            "- **剔除**：通用 AI Agent 运行时与桌面 AI OS（如 OpenClaw、Claude Code、Hermes、Rowboat）、通用工作流编排（n8n）、通用爬虫、无一手源头的营销页。",
+            "",
+            "---",
+            "",
+            "## 分类目录",
+            "",
+        ])
+    else:
+        lines = [
+            "# Awesome Personal Context",
+            "",
+            "**English** · [简体中文](README.zh-CN.md)",
+            "",
+            "[![Awesome](https://awesome.re/badge.svg)](https://awesome.re) "
+            "[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](LICENSE) "
+            f"![Entries](https://img.shields.io/badge/Reviewed_Entries-{total}-111111) "
+            f"![Last Updated](https://img.shields.io/badge/Updated-{updated_at.replace('-', '--')}-444444)",
+            "",
+            "A strictly curated, human-reviewed catalog of **pure Personal Context** systems — mapped across the **4-stage Personal Memory Loop (`Collect Context → Distill Memory → Consume Memory → Update Memory`)**, including downstream consumption evidence and honest failure modes.",
+            "",
+            "> **Transparency Note**: Maintained as an open, neutral research catalog by the [Raw Memory](https://rawmemory.app) team. Every entry is manually reviewed before publication; Raw Memory itself is listed under the exact same objective criteria as every other project.",
+            "",
+            "---",
+            "",
+            "## 4-Stage Closed-Loop Landscape",
+            "",
+            "![Personal Context 4-Stage Closed-Loop Board](assets/context-loop-board.svg)",
+            "",
+            "| Stage | Systems Covered | Focus |",
+            "| :--- | ---: | :--- |",
+        ]
+        for st in STAGES:
+            lines.append(f"| **`{st['code']}` · {st['title']}** | {stage_counts[st['id']]} | {st['desc']} |")
+        lines.extend([
+            "",
+            "> In the tables below, the **Loop** column shows which stages each entry covers: `01` Collect · `02` Distill · `03` Consume · `04` Update.",
+            "",
+            "---",
+            "",
+            "## Strict Scope & Exclusion Policy",
+            "",
+            'Most "context" and "memory" lists mix in general agent frameworks, chat apps, and RAG tutorials. This catalog enforces a hard boundary:',
+            "",
+            "- **Included**: Personal data capture & lifelogging, dedicated memory/context storage & retrieval engines, personal knowledge/code context compilers, context protocols & diagnostics, empirical **context consumption** evidence, and documented **failure modes / pivots / graveyards**.",
+            "- **Excluded**: General-purpose AI agent runtimes & desktop AI OSes (e.g., OpenClaw, Claude Code, Hermes, Rowboat), generic workflow orchestrators (n8n), generic web scrapers, and marketing pages without primary sources.",
+            "",
+            "---",
+            "",
+            "## Contents",
+            "",
+        ])
 
     for cat in CATEGORIES:
         cnt = len(by_cat[cat["id"]])
         anchor = cat["title"].lower().replace("&", "").replace("(", "").replace(")", "").replace(",", "").replace(" ", "-")
         while "--" in anchor:
             anchor = anchor.replace("--", "-")
-        lines.append(f"- [{cat['title']}](#{anchor}) ({cnt}) — {cat['zh']}")
+        label = f"{cat['title']}（{cat['zh']}）" if zh else cat["title"]
+        lines.append(f"- [{label}](#{anchor}) ({cnt})")
+
+    recent = sorted(
+        items,
+        key=lambda x: (x.get("published_at") or x.get("discovered_at") or "", int(x.get("stars") or 0)),
+        reverse=True,
+    )[:6]
+    if recent:
+        lines.extend(["", "---", "", "## Recently Reviewed Highlights" if not zh else "## 最新入库精选", ""])
+        for it in recent:
+            sig = format_stars(it)
+            loop_str = format_stage_pills(it.get("stages") or [])
+            lines.append(f"- {format_links(it)} ({sig} · {loop_str}) — {md_escape(truncate(it['summary'], 120))}")
 
     lines.extend(["", "---", ""])
 
@@ -126,7 +215,7 @@ def render_readme_text(catalog: Dict[str, Any]) -> str:
         cat_items = by_cat[cid]
         lines.append(f"## {cat['title']}")
         lines.append("")
-        lines.append(f"*{cat['desc']}*")
+        lines.append(f"*{cat['zh']} — {cat['desc']}*" if zh else f"*{cat['desc']}*")
         lines.append("")
 
         if not cat_items:
@@ -135,11 +224,12 @@ def render_readme_text(catalog: Dict[str, Any]) -> str:
             continue
 
         if cat["table_style"] == "project":
-            lines.append("| Project | Signal | Local-First | Storage / Channels | Status | Summary & Objective Note |")
-            lines.append("| :--- | ---: | :---: | :--- | :---: | :--- |")
+            lines.append("| Project | Signal | Loop | Local-First | Storage / Channels | Status | Summary & Objective Note |")
+            lines.append("| :--- | ---: | :---: | :---: | :--- | :---: | :--- |")
             for it in cat_items:
                 proj = format_links(it)
                 signal = format_stars(it)
+                loop_str = format_stage_pills(it.get("stages") or [])
                 local = LOCAL_BADGE.get(it["local_first"], "—")
                 meta_parts = [p for p in [it.get("channels"), it.get("storage")] if p]
                 meta = md_escape(" · ".join(meta_parts)) if meta_parts else "—"
@@ -147,10 +237,10 @@ def render_readme_text(catalog: Dict[str, Any]) -> str:
                 note_parts = [p for p in [md_escape(it["summary"])] if p]
                 if it.get("why_it_matters"):
                     note_parts.append(f"**Note**: {md_escape(it['why_it_matters'])}")
-                lines.append(f"| {proj} | {signal} | {local} | {meta} | {st} | {' '.join(note_parts)} |")
+                lines.append(f"| {proj} | {signal} | {loop_str} | {local} | {meta} | {st} | {' '.join(note_parts)} |")
         else:
-            lines.append("| Source / Case | Signal / Date | Type | Status | Core Finding & Takeaway |")
-            lines.append("| :--- | ---: | :---: | :---: | :--- |")
+            lines.append("| Source / Case | Signal / Date | Loop | Type | Status | Core Finding & Takeaway |")
+            lines.append("| :--- | ---: | :---: | :---: | :---: | :--- |")
             for it in cat_items:
                 proj = format_links(it)
                 signal = format_stars(it)
@@ -159,54 +249,85 @@ def render_readme_text(catalog: Dict[str, Any]) -> str:
                     signal = disc or "—"
                 elif disc and it["kind"] in {"paper", "hn", "article"} and disc not in signal:
                     signal = f"{signal} · {disc}"
+                loop_str = format_stage_pills(it.get("stages") or [])
                 kind_label = it["kind"].upper() if it["kind"] == "hn" else it["kind"].capitalize()
                 st = STATUS_BADGE.get(it["status"], it["status"])
                 note_parts = [p for p in [md_escape(it["summary"])] if p]
                 if it.get("why_it_matters"):
                     note_parts.append(f"**Takeaway**: {md_escape(it['why_it_matters'])}")
-                lines.append(f"| {proj} | {signal} | {kind_label} | {st} | {' '.join(note_parts)} |")
+                lines.append(f"| {proj} | {signal} | {loop_str} | {kind_label} | {st} | {' '.join(note_parts)} |")
 
         lines.append("")
 
-    lines.extend(
-        [
+    if zh:
+        lines.extend([
+            "---",
+            "",
+            "## 结构化数据与贡献",
+            "",
+            "- **机器可读 JSON**：所有已审核条目同步保存在 [`data/catalog.json`](data/catalog.json)，包含每条目的四板块 `stages` 映射，方便 Agent 或脚本直接消费。",
+            "- **更新机制**：工作日自动化定时扫描 GitHub、Hacker News 与 arXiv/OpenAlex，自动过滤通用 Agent 杂音并进入本地审核工作台，所有条目必须经人工把关后才会合入发布。",
+            "- **提交 PR**：详见 [`CONTRIBUTING.md`](CONTRIBUTING.md)，修改 `data/catalog.json` 后运行 `python3 scripts/render_readme.py` 即可同步刷新双语 README 与四板块 SVG 看板。",
+            "",
+        ])
+    else:
+        lines.extend([
             "---",
             "",
             "## Machine-Readable Catalog & Contributing",
             "",
-            "- **Structured JSON**: Every reviewed entry is also available in [`data/catalog.json`](data/catalog.json) for researchers and agents.",
-            "- **How this list is updated**: Weekday automated discovery scans GitHub, Hacker News, and arXiv for candidate projects and papers, filters out non-context agent runtimes, and queues candidates for manual human review before anything is merged.",
-            "- **Submit an entry**: See [`CONTRIBUTING.md`](CONTRIBUTING.md). Please edit `data/catalog.json` and run `python3 scripts/render_readme.py`.",
+            "- **Structured JSON**: Every reviewed entry (including its 4-stage `stages` mapping) is available in [`data/catalog.json`](data/catalog.json) for researchers and agents.",
+            "- **How this list is updated**: Weekday automated discovery scans GitHub, Hacker News, and arXiv/OpenAlex, filters out general agent runtimes, and queues candidates for manual human review before anything is merged.",
+            "- **Submit an entry**: See [`CONTRIBUTING.md`](CONTRIBUTING.md). Edit `data/catalog.json` and run `python3 scripts/render_readme.py` to regenerate the SVG board and bilingual READMEs.",
             "",
-        ]
-    )
+        ])
     return "\n".join(lines)
 
 
-def render_to_disk(catalog_path: Path = CATALOG_PATH, readme_path: Path = README_PATH) -> str:
+def render_to_disk(
+    catalog_path: Path = CATALOG_PATH,
+    readme_path: Path = README_PATH,
+    readme_zh_path: Optional[Path] = None,
+    svg_path: Optional[Path] = None,
+) -> str:
     catalog = load_json(catalog_path, {"schema_version": 1, "updated_at": utc_today(), "items": []})
-    text = render_readme_text(catalog)
-    readme_path.write_text(text, encoding="utf-8")
-    return text
+    en_text = render_readme_text(catalog, lang="en")
+    readme_path.write_text(en_text, encoding="utf-8")
+
+    zh_target = readme_zh_path if readme_zh_path is not None else (readme_path.parent / "README.zh-CN.md")
+    zh_target.write_text(render_readme_text(catalog, lang="zh"), encoding="utf-8")
+
+    svg_target = svg_path if svg_path is not None else (readme_path.parent / "assets" / "context-loop-board.svg")
+    svg_target.parent.mkdir(parents=True, exist_ok=True)
+    svg_target.write_text(render_board_svg(catalog), encoding="utf-8")
+    return en_text
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Render README.md deterministically from data/catalog.json.")
-    parser.add_argument("--check", action="store_true", help="Exit non-zero if README.md is out of date.")
+    parser = argparse.ArgumentParser(description="Render bilingual READMEs and 4-stage SVG board from data/catalog.json.")
+    parser.add_argument("--check", action="store_true", help="Exit non-zero if generated files are out of date.")
     args = parser.parse_args()
 
     catalog = load_json(CATALOG_PATH, {"schema_version": 1, "updated_at": utc_today(), "items": []})
-    expected = render_readme_text(catalog)
+    expected_en = render_readme_text(catalog, lang="en")
+    expected_zh = render_readme_text(catalog, lang="zh")
+    expected_svg = render_board_svg(catalog)
+
     if args.check:
-        current = README_PATH.read_text(encoding="utf-8") if README_PATH.exists() else ""
-        if current != expected:
-            print("README.md is out of sync with data/catalog.json. Run python3 scripts/render_readme.py.", file=sys.stderr)
+        checks = [
+            (README_PATH, expected_en),
+            (README_ZH_PATH, expected_zh),
+            (BOARD_SVG_PATH, expected_svg),
+        ]
+        stale = [p.name for p, exp in checks if (p.read_text(encoding="utf-8") if p.exists() else "") != exp]
+        if stale:
+            print(f"Out of sync: {', '.join(stale)}. Run python3 scripts/render_readme.py.", file=sys.stderr)
             return 1
-        print("README.md is in sync.")
+        print("README.md, README.zh-CN.md, and assets/context-loop-board.svg are in sync.")
         return 0
 
-    README_PATH.write_text(expected, encoding="utf-8")
-    print(f"Rendered {README_PATH} ({len(catalog.get('items') or [])} entries).")
+    render_to_disk(CATALOG_PATH, README_PATH, README_ZH_PATH, BOARD_SVG_PATH)
+    print(f"Rendered README.md, README.zh-CN.md, and assets/context-loop-board.svg ({len(catalog.get('items') or [])} entries).")
     return 0
 
 

@@ -144,12 +144,12 @@
 
     /* Layout */
     .layout {
-      max-width: 1440px;
+      max-width: 1520px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 260px 1fr;
-      gap: 20px;
-      padding: 18px 20px 72px;
+      grid-template-columns: 224px minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px 18px 72px;
       align-items: start;
     }
     @media (max-width: 960px) {
@@ -581,6 +581,191 @@
       flex-direction: column;
       gap: 4px;
     }
+
+    /* 4-Stage Kanban Board */
+    .board-summary {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .board-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+    .flow-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fafaf8;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .flow-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .flow-code {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--ink);
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .flow-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: #e7e7e3;
+      overflow: hidden;
+    }
+    .flow-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--ink);
+      border-radius: 999px;
+    }
+    .board-col {
+      background: #f3f3f0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .board-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 2px 6px;
+      border-bottom: 2px solid var(--ink);
+    }
+    .board-col-title {
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    .board-col-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .board-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 70vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .bcard {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .bcard:hover { border-color: #999; }
+    .bcard-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .bcard-title {
+      font-weight: 650;
+      font-size: 12.5px;
+      color: var(--ink);
+      text-decoration: none;
+      line-height: 1.3;
+    }
+    .bcard-title:hover { text-decoration: underline; }
+    .bcard-summary {
+      font-size: 11.5px;
+      color: var(--ink-2);
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .bcard-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px dashed #ecece8;
+    }
+    .stage-pills {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+    .stage-pill {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      color: #a3a3a3;
+      background: #fafaf8;
+    }
+    .stage-pill.on {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+      font-weight: 650;
+    }
+    .stage-checks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 6px 0;
+    }
+    .stage-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+      background: #fafaf8;
+    }
+    .svg-preview-wrap {
+      background: #f1f1ef;
+      border-radius: 10px;
+      padding: 14px;
+      overflow: auto;
+      text-align: center;
+    }
+    .svg-preview-wrap img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+    }
   </style>
 </head>
 <body>
@@ -595,6 +780,7 @@
     <div class="actions">
       <button id="btnQuickAdd">+ 手动添链接</button>
       <button id="btnCollect">立即抓取新候选</button>
+      <button id="btnSvgBoard">首页 SVG 看板</button>
       <button id="btnPreview">预览 README</button>
       <button class="btn-primary" id="btnPublish">批量入库生成 README (0)</button>
       <button id="btnPush">提交并推送 GitHub</button>
@@ -656,6 +842,7 @@
       </div>
       <div class="modal-body">
         <input type="hidden" id="editId" />
+        <input type="hidden" id="editScope" value="inbox" />
         <div class="form-grid">
           <div class="field">
             <label>Title</label>
@@ -664,6 +851,15 @@
           <div class="field">
             <label>Category</label>
             <select id="editCategory"></select>
+          </div>
+          <div class="field full">
+            <label>4-Stage Memory Loop（四板块归属，可多选）</label>
+            <div class="stage-checks" id="editStagesBox">
+              <label class="stage-check"><input type="checkbox" value="collect" /> <code>01</code> 收集 Context</label>
+              <label class="stage-check"><input type="checkbox" value="distill" /> <code>02</code> 沉淀 Memory</label>
+              <label class="stage-check"><input type="checkbox" value="consume" /> <code>03</code> 消费 Memory</label>
+              <label class="stage-check"><input type="checkbox" value="update" /> <code>04</code> 更新 Memory</label>
+            </div>
           </div>
           <div class="field">
             <label>Primary URL</label>
@@ -770,6 +966,25 @@
     </div>
   </div>
 
+  <!-- SVG Board Preview Modal -->
+  <div class="modal-backdrop" id="svgModal">
+    <div class="modal" style="width:min(1120px,96vw);">
+      <div class="modal-head">
+        <h3>GitHub 首页自动生成四板块看板（assets/context-loop-board.svg）</h3>
+        <button class="btn-sm" onclick="closeModal('svgModal')">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="svg-preview-wrap">
+          <img id="svgPreviewImg" alt="4-Stage Closed-Loop Board SVG" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <a class="btn" href="/assets/context-loop-board.svg" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">新窗口打开 SVG ↗</a>
+        <button onclick="closeModal('svgModal')">关闭</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Push Modal -->
   <div class="modal-backdrop" id="pushModal">
     <div class="modal" style="width:min(580px,100%);">
@@ -808,9 +1023,11 @@
   <script>
     const state = {
       data: null,
-      view: 'pending',      // pending | approved | published | rejected | runs
+      view: 'auto',         // board | pending | approved | published | rejected | runs
       category: 'all',
       source: 'all',
+      boardLocalOnly: false,
+      boardFullLoopOnly: false,
       query: '',
       selectedIds: new Set(),
       focusedIdx: 0,
@@ -856,11 +1073,24 @@
       return c ? c.title : cid;
     }
 
+    function renderStagePills(stages) {
+      const set = new Set(stages || []);
+      const order = [
+        ['collect', '01', '收集 Context'],
+        ['distill', '02', '沉淀 Memory'],
+        ['consume', '03', '消费 Memory'],
+        ['update', '04', '更新 Memory'],
+      ];
+      return `<span class="stage-pills">${order.map(([id, code, tip]) =>
+        `<span class="stage-pill ${set.has(id) ? 'on' : ''}" title="${code} ${tip}">${code}</span>`
+      ).join('')}</span>`;
+    }
+
     function getSourceItemsForView() {
       if (!state.data) return [];
+      if (state.view === 'board' || state.view === 'published') return state.data.catalog;
       if (state.view === 'pending') return state.data.inbox.filter(i => (i.review_status || 'pending') === 'pending');
       if (state.view === 'approved') return state.data.inbox.filter(i => i.review_status === 'approved');
-      if (state.view === 'published') return state.data.catalog;
       if (state.view === 'rejected') return state.data.rejected;
       return [];
     }
@@ -890,11 +1120,17 @@
       btnPub.textContent = `批量入库生成 README (${st.approved})`;
       btnPub.disabled = st.approved === 0;
 
+      // Auto-select smart landing view once
+      if (state.view === 'auto') {
+        state.view = (st.pending === 0 && st.published > 0) ? 'board' : 'pending';
+      }
+
       // View nav
       const views = [
+        { id: 'board', label: '四板块闭环看板', count: st.published },
         { id: 'pending', label: '待审核队列', count: st.pending },
         { id: 'approved', label: '已通过 · 待入库', count: st.approved },
-        { id: 'published', label: '已发布 Catalog', count: st.published },
+        { id: 'published', label: '已发布列表', count: st.published },
         { id: 'rejected', label: '已拒绝黑名单', count: st.rejected },
         { id: 'runs', label: '自动化运行日志', count: (state.data.runs || []).length },
       ];
@@ -936,6 +1172,107 @@
       // Main panel
       const listEl = document.getElementById('cardList');
       const bulkEl = document.getElementById('bulkBar');
+
+      if (state.view === 'board') {
+        bulkEl.style.display = 'none';
+        const stages = state.data.stages || [
+          { id: 'collect', code: '01', title: 'Collect Context', zh: '01 · 收集 Context', desc: 'Capture raw personal signals' },
+          { id: 'distill', code: '02', title: 'Distill Memory', zh: '02 · 沉淀 Memory', desc: 'Structure & store durable memory' },
+          { id: 'consume', code: '03', title: 'Consume Memory', zh: '03 · 消费 Memory', desc: 'Retrieval, MCP & proactive consumption' },
+          { id: 'update', code: '04', title: 'Update Memory', zh: '04 · 更新 Memory', desc: 'Decay, versioning & self-evolution' },
+        ];
+        let items = filterItems(state.data.catalog || []);
+        if (state.boardLocalOnly) items = items.filter(i => i.local_first === 'yes');
+        if (state.boardFullLoopOnly) items = items.filter(i => (i.stages || []).length === 4);
+
+        const totalAll = items.length;
+        const fullLoopCnt = items.filter(i => (i.stages || []).length === 4).length;
+        const localCnt = items.filter(i => i.local_first === 'yes').length;
+
+        const sortCol = (arr) => [...arr].sort((a, b) => {
+          const sa = typeof a.stars === 'number' ? a.stars : -1;
+          const sb = typeof b.stars === 'number' ? b.stars : -1;
+          if (sb !== sa) return sb - sa;
+          return (a.title || '').localeCompare(b.title || '');
+        });
+
+        const flowHtml = stages.map(s => {
+          const cnt = items.filter(i => (i.stages || []).includes(s.id)).length;
+          const pct = totalAll ? Math.round((cnt / totalAll) * 100) : 0;
+          return `
+            <div class="flow-card">
+              <div class="flow-top">
+                <span><span class="flow-code">${esc(s.code)}</span> <strong>${esc(s.zh.replace(/^\d+\s*·\s*/, ''))}</strong></span>
+                <span class="count-chip">${cnt} (${pct}%)</span>
+              </div>
+              <div class="flow-bar"><span style="width:${pct}%"></span></div>
+              <div style="font-size:11px;color:var(--muted);">${esc(s.title)}</div>
+            </div>
+          `;
+        }).join('');
+
+        const colsHtml = stages.map(s => {
+          const colItems = sortCol(items.filter(i => (i.stages || []).includes(s.id)));
+          const cardsHtml = colItems.length ? colItems.map(it => {
+            const u = safeUrl(it.url);
+            const sig = typeof it.stars === 'number' ? `${it.stars.toLocaleString()}★` : (it.metric_label || it.kind);
+            const isFull = (it.stages || []).length === 4;
+            const localDot = it.local_first === 'yes' ? '<span class="dot dot-green" title="Local-First"></span>' : '';
+            return `
+              <div class="bcard">
+                <div class="bcard-head">
+                  <div>
+                    ${localDot}${u ? `<a class="bcard-title" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>` : `<span class="bcard-title">${esc(it.title)}</span>`}
+                  </div>
+                  <span class="badge ${isFull ? 'badge-stars' : ''}" style="flex-shrink:0;font-size:10px;">${isFull ? '4/4 · ' : ''}${esc(sig)}</span>
+                </div>
+                ${it.summary ? `<p class="bcard-summary">${esc(it.summary)}</p>` : ''}
+                <div class="bcard-foot">
+                  ${renderStagePills(it.stages)}
+                  <button class="btn-sm" style="padding:2px 6px;font-size:11px;" data-act="edit-catalog" data-id="${esc(it.id)}">编辑</button>
+                </div>
+              </div>
+            `;
+          }).join('') : `<div class="empty" style="padding:20px 10px;font-size:12px;">暂无条目</div>`;
+
+          return `
+            <section class="board-col">
+              <div class="board-col-head">
+                <span class="board-col-title">${esc(s.zh)}</span>
+                <span class="count-chip">${colItems.length}</span>
+              </div>
+              <p class="board-col-desc">${esc(s.desc)}</p>
+              <div class="board-cards">${cardsHtml}</div>
+            </section>
+          `;
+        }).join('');
+
+        listEl.innerHTML = `
+          <div class="board-summary">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div>
+                <strong>四板块闭环看板 · Personal Memory Loop</strong>
+                <span style="font-size:12px;color:var(--muted);margin-left:8px;">共 ${totalAll} 条 · Local-First ${localCnt} · 全闭环(4/4) ${fullLoopCnt}（多阶段项目会同时出现在其覆盖的列中）</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="chip ${state.boardLocalOnly ? 'active' : ''}" id="btnBoardLocal">仅看 Local-First</button>
+                <button class="chip ${state.boardFullLoopOnly ? 'active' : ''}" id="btnBoardFull">仅看全闭环 4/4</button>
+              </div>
+            </div>
+            <div class="board-flow">${flowHtml}</div>
+          </div>
+          <div class="board-grid">${colsHtml}</div>
+        `;
+        document.getElementById('btnBoardLocal')?.addEventListener('click', () => {
+          state.boardLocalOnly = !state.boardLocalOnly;
+          renderAll();
+        });
+        document.getElementById('btnBoardFull')?.addEventListener('click', () => {
+          state.boardFullLoopOnly = !state.boardFullLoopOnly;
+          renderAll();
+        });
+        return;
+      }
 
       if (state.view === 'runs') {
         bulkEl.style.display = 'none';
@@ -993,6 +1330,7 @@
           `;
         } else if (state.view === 'published') {
           actionBtns = `
+            <button class="btn-sm" data-act="edit-catalog" data-id="${esc(it.id)}">编辑 / 调四板块</button>
             <button class="btn-sm" data-act="unpublish" data-id="${esc(it.id)}">撤回待审池</button>
           `;
         } else if (state.view === 'rejected') {
@@ -1012,6 +1350,7 @@
               </div>
               <div class="badges">
                 ${starStr ? `<span class="badge badge-stars">${esc(starStr)}</span>` : ''}
+                ${renderStagePills(it.stages)}
                 <span class="badge">${esc(catTitle(it.category))}</span>
                 ${localBadge}
                 <span class="badge">${esc(it.status || 'active')}</span>
@@ -1054,12 +1393,18 @@
       if (action === 'pending') toast('已退回待审核队列');
     }
 
-    function openEdit(id) {
-      const it = state.data.inbox.find(x => x.id === id);
+    function openEdit(id, scope = 'inbox') {
+      const src = scope === 'catalog' ? state.data.catalog : state.data.inbox;
+      const it = src.find(x => x.id === id);
       if (!it) return;
       document.getElementById('editId').value = it.id;
+      document.getElementById('editScope').value = scope;
       document.getElementById('editTitle').value = it.title || '';
       document.getElementById('editCategory').value = it.category || 'memory';
+      const stSet = new Set(it.stages || []);
+      document.querySelectorAll('#editStagesBox input[type="checkbox"]').forEach(cb => {
+        cb.checked = stSet.has(cb.value);
+      });
       document.getElementById('editUrl').value = it.url || '';
       document.getElementById('editSecUrl').value = it.secondary_url || '';
       document.getElementById('editSecLabel').value = it.secondary_label || '';
@@ -1123,7 +1468,8 @@
       try {
         if (act === 'approve' || act === 'pending') await doDecision(id, act);
         else if (act === 'reject') await doDecision(id, 'reject');
-        else if (act === 'edit') openEdit(id);
+        else if (act === 'edit') openEdit(id, 'inbox');
+        else if (act === 'edit-catalog') openEdit(id, 'catalog');
         else if (act === 'restore') {
           const res = await api('/api/rejected/restore', { method: 'POST', body: JSON.stringify({ id }) });
           state.data = res.state;
@@ -1171,12 +1517,16 @@
     // Save Edit
     document.getElementById('btnSaveEdit').addEventListener('click', async () => {
       try {
-        const res = await api('/api/inbox/update', {
+        const scope = document.getElementById('editScope').value || 'inbox';
+        const stages = Array.from(document.querySelectorAll('#editStagesBox input[type="checkbox"]:checked')).map(cb => cb.value);
+        const endpoint = scope === 'catalog' ? '/api/catalog/update' : '/api/inbox/update';
+        const res = await api(endpoint, {
           method: 'POST',
           body: JSON.stringify({
             id: document.getElementById('editId').value,
             title: document.getElementById('editTitle').value,
             category: document.getElementById('editCategory').value,
+            stages,
             url: document.getElementById('editUrl').value,
             secondary_url: document.getElementById('editSecUrl').value,
             secondary_label: document.getElementById('editSecLabel').value,
@@ -1192,10 +1542,16 @@
         state.data = res.state;
         closeModal('editModal');
         renderAll();
-        toast('已保存修改');
+        toast(scope === 'catalog' ? '已保存并重新渲染 README 与 SVG 看板' : '已保存修改');
       } catch (err) {
         toast('保存失败: ' + err.message, 4500);
       }
+    });
+
+    // SVG Board Preview
+    document.getElementById('btnSvgBoard').addEventListener('click', () => {
+      document.getElementById('svgPreviewImg').src = `/assets/context-loop-board.svg?t=${Date.now()}`;
+      openModal('svgModal');
     });
 
     // Quick Add

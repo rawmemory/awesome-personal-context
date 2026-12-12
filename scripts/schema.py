@@ -72,6 +72,45 @@ CATEGORIES: List[Dict[str, str]] = [
 CATEGORY_IDS = {c["id"] for c in CATEGORIES}
 CATEGORY_MAP = {c["id"]: c for c in CATEGORIES}
 
+STAGES: List[Dict[str, str]] = [
+    {
+        "id": "collect",
+        "code": "01",
+        "title": "Collect Context",
+        "zh": "01 · 收集 Context",
+        "short": "Collect",
+        "desc": "Capture raw personal signals across screen, audio, meetings, browser, location, bookmarks, and wearables.",
+    },
+    {
+        "id": "distill",
+        "code": "02",
+        "title": "Distill Memory",
+        "zh": "02 · 沉淀 Memory",
+        "short": "Distill",
+        "desc": "Compile and store raw streams into durable memory: Markdown, SQLite, graphs, wikis, profiles, and packs.",
+    },
+    {
+        "id": "consume",
+        "code": "03",
+        "title": "Consume Memory",
+        "zh": "03 · 消费 Memory",
+        "short": "Consume",
+        "desc": "Turn stored memory into utility: hybrid recall, MCP/CLI serving, proactive push, overlays, and ranking.",
+    },
+    {
+        "id": "update",
+        "code": "04",
+        "title": "Update Memory",
+        "zh": "04 · 更新 Memory",
+        "short": "Update",
+        "desc": "Keep memory accurate over time: bi-temporal invalidation, decay, Git diff versioning, self-evolution, and rot diagnostics.",
+    },
+]
+
+STAGE_ORDER = [s["id"] for s in STAGES]
+STAGE_IDS = set(STAGE_ORDER)
+STAGE_MAP = {s["id"]: s for s in STAGES}
+
 VALID_KINDS = {"github", "paper", "hn", "product", "spec", "article"}
 VALID_LOCAL_FIRST = {"yes", "hybrid", "no", "n/a"}
 VALID_STATUSES = {
@@ -194,6 +233,29 @@ def is_excluded_candidate(repo: str, title: str, desc: str) -> Tuple[bool, str]:
     return False, ""
 
 
+def infer_stages(category: str, title: str, desc: str) -> List[str]:
+    blob = f"{title} {desc}".lower()
+    found: List[str] = []
+    if category == "capture" or any(k in blob for k in ["capture", "record", "lifelog", "gps", "bookmark", "meeting note", "wearable", "screen history", "time tracker", "observer"]):
+        found.append("collect")
+    if category in {"memory", "compilers", "enterprise"} or any(k in blob for k in ["memory", "knowledge graph", "wiki", "markdown", "profile", "storage", "compile", "packs your entire"]):
+        found.append("distill")
+    if category in {"consumption", "protocols"} or any(k in blob for k in ["search", "retriev", "recall", "mcp", "proactive", "ranking", "overlay", "query", "inject", "assistant", "benchmark"]):
+        found.append("consume")
+    if any(k in blob for k in ["self-evolving", "self-improving", "forgetting", "decay", "bi-temporal", "temporal", "git based", "diff", "context rot", "context-rot", "learns", "consolidat", "revok", "evolv"]):
+        found.append("update")
+    if not found:
+        if category == "capture":
+            found = ["collect"]
+        elif category == "consumption":
+            found = ["consume"]
+        elif category == "protocols":
+            found = ["consume"]
+        else:
+            found = ["distill"]
+    return [s for s in STAGE_ORDER if s in set(found)]
+
+
 def sanitize_item(raw: Dict[str, Any], *, keep_review_fields: bool = False) -> Dict[str, Any]:
     url = str(raw.get("url") or "").strip()
     repo = str(raw.get("repo") or extract_github_repo(url)).strip()
@@ -224,6 +286,14 @@ def sanitize_item(raw: Dict[str, Any], *, keep_review_fields: bool = False) -> D
         except (TypeError, ValueError):
             stars = None
 
+    raw_stages = raw.get("stages")
+    if isinstance(raw_stages, list):
+        cleaned_stages = [s for s in STAGE_ORDER if s in {str(x).strip().lower() for x in raw_stages}]
+    else:
+        cleaned_stages = []
+    if not cleaned_stages:
+        cleaned_stages = infer_stages(category, title, str(raw.get("summary") or ""))
+
     item_id = str(raw.get("id") or slugify(repo or title)).strip()
     item: Dict[str, Any] = {
         "id": item_id,
@@ -233,6 +303,7 @@ def sanitize_item(raw: Dict[str, Any], *, keep_review_fields: bool = False) -> D
         "secondary_url": str(raw.get("secondary_url") or "").strip(),
         "secondary_label": str(raw.get("secondary_label") or "").strip(),
         "category": category,
+        "stages": cleaned_stages,
         "kind": kind,
         "summary": str(raw.get("summary") or "").strip(),
         "why_it_matters": str(raw.get("why_it_matters") or "").strip(),
