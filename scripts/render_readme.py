@@ -103,14 +103,28 @@ def render_readme_text(catalog: Dict[str, Any], lang: str = "en") -> str:
 
     if zh:
         lines: List[str] = [
-            "# Awesome Personal Context（个人上下文精选图谱）",
+            '<p align="center">',
+            '  <a href="https://github.com/rawmemory/awesome-personal-context">',
+            '    <img src="assets/awesome-personal-context-banner.png" alt="Awesome Personal Context — 四阶段个人上下文精选图谱" width="100%" />',
+            '  </a>',
+            '</p>',
             "",
-            "[English](README.md) · **简体中文**",
+            '<h1 align="center">Awesome Personal Context · 个人上下文精选图谱</h1>',
             "",
-            "[![Awesome](https://awesome.re/badge.svg)](https://awesome.re) "
-            "[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](LICENSE) "
-            f"![Entries](https://img.shields.io/badge/Reviewed_Entries-{total}-111111) "
-            f"![Last Updated](https://img.shields.io/badge/Updated-{updated_at.replace('-', '--')}-444444)",
+            '<p align="center">',
+            '  <a href="https://awesome.re"><img src="https://awesome.re/badge.svg" alt="Awesome" /></a>',
+            '  <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg" alt="License: CC0-1.0" /></a>',
+            f'  <img src="https://img.shields.io/badge/Reviewed_Entries-{total}-10b981.svg" alt="Reviewed Entries" />',
+            f'  <img src="https://img.shields.io/badge/Updated-{updated_at.replace("-", "--")}-1f2937.svg" alt="Last Updated" />',
+            '</p>',
+            "",
+            '<p align="center">',
+            '  <a href="README.md">English</a> · <strong>简体中文</strong> · '
+            '<a href="https://github.com/rawmemory">Raw Memory 组织</a> · '
+            '<a href="data/catalog.json">结构化 JSON</a> · '
+            '<a href="https://github.com/rawmemory/awesome-personal-context/issues/new?template=submit_entry.yml">提交条目</a> · '
+            '<a href="CONTRIBUTING.md">贡献指南</a>',
+            '</p>',
             "",
             "一份严格人工审核、**只收纯 Personal Context** 的开源图谱，围绕 **「01 收集 Context → 02 沉淀 Memory → 03 消费 Memory → 04 更新 Memory」** 四大闭环板块持续追踪竞品、消费实证与反面教训。",
             "",
@@ -145,14 +159,28 @@ def render_readme_text(catalog: Dict[str, Any], lang: str = "en") -> str:
         ])
     else:
         lines = [
-            "# Awesome Personal Context",
+            '<p align="center">',
+            '  <a href="https://github.com/rawmemory/awesome-personal-context">',
+            '    <img src="assets/awesome-personal-context-banner.png" alt="Awesome Personal Context — 4-Stage Curated Catalog" width="100%" />',
+            '  </a>',
+            '</p>',
             "",
-            "**English** · [简体中文](README.zh-CN.md)",
+            '<h1 align="center">Awesome Personal Context</h1>',
             "",
-            "[![Awesome](https://awesome.re/badge.svg)](https://awesome.re) "
-            "[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](LICENSE) "
-            f"![Entries](https://img.shields.io/badge/Reviewed_Entries-{total}-111111) "
-            f"![Last Updated](https://img.shields.io/badge/Updated-{updated_at.replace('-', '--')}-444444)",
+            '<p align="center">',
+            '  <a href="https://awesome.re"><img src="https://awesome.re/badge.svg" alt="Awesome" /></a>',
+            '  <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg" alt="License: CC0-1.0" /></a>',
+            f'  <img src="https://img.shields.io/badge/Reviewed_Entries-{total}-10b981.svg" alt="Reviewed Entries" />',
+            f'  <img src="https://img.shields.io/badge/Updated-{updated_at.replace("-", "--")}-1f2937.svg" alt="Last Updated" />',
+            '</p>',
+            "",
+            '<p align="center">',
+            '  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · '
+            '<a href="https://github.com/rawmemory">Raw Memory Org</a> · '
+            '<a href="data/catalog.json">Catalog JSON</a> · '
+            '<a href="https://github.com/rawmemory/awesome-personal-context/issues/new?template=submit_entry.yml">Submit Entry</a> · '
+            '<a href="CONTRIBUTING.md">Contributing</a>',
+            '</p>',
             "",
             "A strictly curated, human-reviewed catalog of **pure Personal Context** systems — mapped across the **4-stage Personal Memory Loop (`Collect Context → Distill Memory → Consume Memory → Update Memory`)**, including downstream consumption evidence and honest failure modes.",
             "",
@@ -279,6 +307,32 @@ def render_readme_text(catalog: Dict[str, Any], lang: str = "en") -> str:
             "- **Structured JSON**: Every reviewed entry (including its 4-stage `stages` mapping) is available in [`data/catalog.json`](data/catalog.json) for researchers and agents.",
             "- **How this list is updated**: Weekday automated discovery scans GitHub, Hacker News, and arXiv/OpenAlex, filters out general agent runtimes, and queues candidates for manual human review before anything is merged.",
             "- **Submit an entry**: See [`CONTRIBUTING.md`](CONTRIBUTING.md). Edit `data/catalog.json` and run `python3 scripts/render_readme.py` to regenerate the SVG board and bilingual READMEs.",
+            "",
+        ])
+    if zh:
+        lines.extend([
+            "---",
+            "",
+            "## 维护组织 · Raw Memory 开源生态",
+            "",
+            "| 仓库 | 定位 | 说明 |",
+            "| :--- | :---: | :--- |",
+            "| **[rawmemory/awesome-personal-context](https://github.com/rawmemory/awesome-personal-context)** | 中立研究图谱 | 严格人工审核的纯个人上下文生态目录 *（当前仓库）* |",
+            "| **[rawmemory/raw-memory](https://github.com/rawmemory/raw-memory)** | 核心引擎 + App | 本地优先个人记忆引擎、`Raw Memory.app`、CLI/MCP 与 Touch ID Vault |",
+            "| **[rawmemory/record-for-agent-skill](https://github.com/rawmemory/record-for-agent-skill)** | 官方语音 Skill | 零 API 离线转写与双因子说话人识别 Skill |",
+            "",
+        ])
+    else:
+        lines.extend([
+            "---",
+            "",
+            "## Maintained by Raw Memory",
+            "",
+            "| Repository | Role | Description |",
+            "| :--- | :---: | :--- |",
+            "| **[rawmemory/awesome-personal-context](https://github.com/rawmemory/awesome-personal-context)** | Open Research | Neutral, human-reviewed Personal Context catalog *(you are here)* |",
+            "| **[rawmemory/raw-memory](https://github.com/rawmemory/raw-memory)** | Core + App | Local-first personal memory engine, `Raw Memory.app`, CLI/MCP &amp; Touch ID Vault |",
+            "| **[rawmemory/record-for-agent-skill](https://github.com/rawmemory/record-for-agent-skill)** | Official Skill | Zero-API offline transcription &amp; dual-factor speaker diarization skill |",
             "",
         ])
     return "\n".join(lines)

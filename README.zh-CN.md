@@ -1,8 +1,21 @@
-# Awesome Personal Context（个人上下文精选图谱）
+<p align="center">
+  <a href="https://github.com/rawmemory/awesome-personal-context">
+    <img src="assets/awesome-personal-context-banner.png" alt="Awesome Personal Context — 四阶段个人上下文精选图谱" width="100%" />
+  </a>
+</p>
 
-[English](README.md) · **简体中文**
+<h1 align="center">Awesome Personal Context · 个人上下文精选图谱</h1>
 
-[![Awesome](https://awesome.re/badge.svg)](https://awesome.re) [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](LICENSE) ![Entries](https://img.shields.io/badge/Reviewed_Entries-73-111111) ![Last Updated](https://img.shields.io/badge/Updated-2026--12--13-444444)
+<p align="center">
+  <a href="https://awesome.re"><img src="https://awesome.re/badge.svg" alt="Awesome" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg" alt="License: CC0-1.0" /></a>
+  <img src="https://img.shields.io/badge/Reviewed_Entries-73-10b981.svg" alt="Reviewed Entries" />
+  <img src="https://img.shields.io/badge/Updated-2026--12--13-1f2937.svg" alt="Last Updated" />
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="https://github.com/rawmemory">Raw Memory 组织</a> · <a href="data/catalog.json">结构化 JSON</a> · <a href="https://github.com/rawmemory/awesome-personal-context/issues/new?template=submit_entry.yml">提交条目</a> · <a href="CONTRIBUTING.md">贡献指南</a>
+</p>
 
 一份严格人工审核、**只收纯 Personal Context** 的开源图谱，围绕 **「01 收集 Context → 02 沉淀 Memory → 03 消费 Memory → 04 更新 Memory」** 四大闭环板块持续追踪竞品、消费实证与反面教训。
 
@@ -107,7 +120,7 @@
 | **[link](https://github.com/gowtham0992/link)** · [Site](https://gowtham0992.github.io/link/) | 231★ | `02` `03` | Hybrid | — | Active | Local personal memory for LLM agents |
 | **[mem-labs-workspace](https://github.com/cherquiaaron6-pixel/mem-labs-workspace)** | 119★ | `02` `03` | Hybrid | — | Active | Mem Labs Workspace: Searchable Personal Memory and Tagging for Windows |
 | **[EverMe](https://github.com/EverMind-AI/EverMe)** · [Site](https://evermind.ai/everme) | 86★ | `03` `04` | Hybrid | — | Active | Open-source CLI and Agent plugin suite for EverMe — cross-device, cross-Agent personal memory for AI Agents. |
-| **[Raw Memory](https://github.com/rawmemory/context-instrumentality-project)** · [Site](https://rawmemory.app) | 1★ | `01` `02` `03` `04` | Yes | Multi-channel Desktop + Vault · Local SQLite + Markdown + Vault | Active | Local-first personal raw data capture and evidence-gated AI memory engine (L0–L4 tiered vault, Touch ID blind grants, Hybrid BM25+RRF, 47-token CLI / Lite MCP). **Note**: Maintainer's own project — listed under identical objective criteria; combines multi-channel personal capture with tiered privacy vault. |
+| **[Raw Memory](https://github.com/rawmemory/raw-memory)** · [Site](https://rawmemory.app) | 1★ | `01` `02` `03` `04` | Yes | Multi-channel Desktop + Vault · Local SQLite + Markdown + Vault | Active | Local-first personal raw data capture and evidence-gated AI memory engine (L0–L4 tiered vault, Touch ID blind grants, Hybrid BM25+RRF, 47-token CLI / Lite MCP). **Note**: Maintainer's own project — listed under identical objective criteria; combines multi-channel personal capture with tiered privacy vault. |
 | **[Hyperspell](https://www.hyperspell.com)** · [GitHub Org](https://github.com/orgs/hyperspell/repositories) | — | `01` `02` `03` | Cloud | Gmail / Slack / Notion / Cal · Managed Cloud | Active | Cloud-connected personal context layer aggregating Gmail, Slack, Notion, and Calendar into a unified agent query API. **Note**: Representative cloud-OAuth aggregation model contrasting with local-first architectures. |
 
 ## Knowledge, Wiki & Code Context Compilers
@@ -184,3 +197,13 @@
 - **机器可读 JSON**：所有已审核条目同步保存在 [`data/catalog.json`](data/catalog.json)，包含每条目的四板块 `stages` 映射，方便 Agent 或脚本直接消费。
 - **更新机制**：工作日自动化定时扫描 GitHub、Hacker News 与 arXiv/OpenAlex，自动过滤通用 Agent 杂音并进入本地审核工作台，所有条目必须经人工把关后才会合入发布。
 - **提交 PR**：详见 [`CONTRIBUTING.md`](CONTRIBUTING.md)，修改 `data/catalog.json` 后运行 `python3 scripts/render_readme.py` 即可同步刷新双语 README 与四板块 SVG 看板。
+
+---
+
+## 维护组织 · Raw Memory 开源生态
+
+| 仓库 | 定位 | 说明 |
+| :--- | :---: | :--- |
+| **[rawmemory/awesome-personal-context](https://github.com/rawmemory/awesome-personal-context)** | 中立研究图谱 | 严格人工审核的纯个人上下文生态目录 *（当前仓库）* |
+| **[rawmemory/raw-memory](https://github.com/rawmemory/raw-memory)** | 核心引擎 + App | 本地优先个人记忆引擎、`Raw Memory.app`、CLI/MCP 与 Touch ID Vault |
+| **[rawmemory/record-for-agent-skill](https://github.com/rawmemory/record-for-agent-skill)** | 官方语音 Skill | 零 API 离线转写与双因子说话人识别 Skill |

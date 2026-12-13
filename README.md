@@ -1,8 +1,21 @@
-# Awesome Personal Context
+<p align="center">
+  <a href="https://github.com/rawmemory/awesome-personal-context">
+    <img src="assets/awesome-personal-context-banner.png" alt="Awesome Personal Context — 4-Stage Curated Catalog" width="100%" />
+  </a>
+</p>
 
-**English** · [简体中文](README.zh-CN.md)
+<h1 align="center">Awesome Personal Context</h1>
 
-[![Awesome](https://awesome.re/badge.svg)](https://awesome.re) [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](LICENSE) ![Entries](https://img.shields.io/badge/Reviewed_Entries-73-111111) ![Last Updated](https://img.shields.io/badge/Updated-2026--12--13-444444)
+<p align="center">
+  <a href="https://awesome.re"><img src="https://awesome.re/badge.svg" alt="Awesome" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg" alt="License: CC0-1.0" /></a>
+  <img src="https://img.shields.io/badge/Reviewed_Entries-73-10b981.svg" alt="Reviewed Entries" />
+  <img src="https://img.shields.io/badge/Updated-2026--12--13-1f2937.svg" alt="Last Updated" />
+</p>
+
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/rawmemory">Raw Memory Org</a> · <a href="data/catalog.json">Catalog JSON</a> · <a href="https://github.com/rawmemory/awesome-personal-context/issues/new?template=submit_entry.yml">Submit Entry</a> · <a href="CONTRIBUTING.md">Contributing</a>
+</p>
 
 A strictly curated, human-reviewed catalog of **pure Personal Context** systems — mapped across the **4-stage Personal Memory Loop (`Collect Context → Distill Memory → Consume Memory → Update Memory`)**, including downstream consumption evidence and honest failure modes.
 
@@ -109,7 +122,7 @@ Most "context" and "memory" lists mix in general agent frameworks, chat apps, an
 | **[link](https://github.com/gowtham0992/link)** · [Site](https://gowtham0992.github.io/link/) | 231★ | `02` `03` | Hybrid | — | Active | Local personal memory for LLM agents |
 | **[mem-labs-workspace](https://github.com/cherquiaaron6-pixel/mem-labs-workspace)** | 119★ | `02` `03` | Hybrid | — | Active | Mem Labs Workspace: Searchable Personal Memory and Tagging for Windows |
 | **[EverMe](https://github.com/EverMind-AI/EverMe)** · [Site](https://evermind.ai/everme) | 86★ | `03` `04` | Hybrid | — | Active | Open-source CLI and Agent plugin suite for EverMe — cross-device, cross-Agent personal memory for AI Agents. |
-| **[Raw Memory](https://github.com/rawmemory/context-instrumentality-project)** · [Site](https://rawmemory.app) | 1★ | `01` `02` `03` `04` | Yes | Multi-channel Desktop + Vault · Local SQLite + Markdown + Vault | Active | Local-first personal raw data capture and evidence-gated AI memory engine (L0–L4 tiered vault, Touch ID blind grants, Hybrid BM25+RRF, 47-token CLI / Lite MCP). **Note**: Maintainer's own project — listed under identical objective criteria; combines multi-channel personal capture with tiered privacy vault. |
+| **[Raw Memory](https://github.com/rawmemory/raw-memory)** · [Site](https://rawmemory.app) | 1★ | `01` `02` `03` `04` | Yes | Multi-channel Desktop + Vault · Local SQLite + Markdown + Vault | Active | Local-first personal raw data capture and evidence-gated AI memory engine (L0–L4 tiered vault, Touch ID blind grants, Hybrid BM25+RRF, 47-token CLI / Lite MCP). **Note**: Maintainer's own project — listed under identical objective criteria; combines multi-channel personal capture with tiered privacy vault. |
 | **[Hyperspell](https://www.hyperspell.com)** · [GitHub Org](https://github.com/orgs/hyperspell/repositories) | — | `01` `02` `03` | Cloud | Gmail / Slack / Notion / Cal · Managed Cloud | Active | Cloud-connected personal context layer aggregating Gmail, Slack, Notion, and Calendar into a unified agent query API. **Note**: Representative cloud-OAuth aggregation model contrasting with local-first architectures. |
 
 ## Knowledge, Wiki & Code Context Compilers
@@ -186,3 +199,13 @@ Most "context" and "memory" lists mix in general agent frameworks, chat apps, an
 - **Structured JSON**: Every reviewed entry (including its 4-stage `stages` mapping) is available in [`data/catalog.json`](data/catalog.json) for researchers and agents.
 - **How this list is updated**: Weekday automated discovery scans GitHub, Hacker News, and arXiv/OpenAlex, filters out general agent runtimes, and queues candidates for manual human review before anything is merged.
 - **Submit an entry**: See [`CONTRIBUTING.md`](CONTRIBUTING.md). Edit `data/catalog.json` and run `python3 scripts/render_readme.py` to regenerate the SVG board and bilingual READMEs.
+
+---
+
+## Maintained by Raw Memory
+
+| Repository | Role | Description |
+| :--- | :---: | :--- |
+| **[rawmemory/awesome-personal-context](https://github.com/rawmemory/awesome-personal-context)** | Open Research | Neutral, human-reviewed Personal Context catalog *(you are here)* |
+| **[rawmemory/raw-memory](https://github.com/rawmemory/raw-memory)** | Core + App | Local-first personal memory engine, `Raw Memory.app`, CLI/MCP &amp; Touch ID Vault |
+| **[rawmemory/record-for-agent-skill](https://github.com/rawmemory/record-for-agent-skill)** | Official Skill | Zero-API offline transcription &amp; dual-factor speaker diarization skill |

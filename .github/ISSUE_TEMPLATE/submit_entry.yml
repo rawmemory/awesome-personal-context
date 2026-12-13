@@ -1,0 +1,49 @@
+name: Submit a Personal Context Entry
+description: Propose a pure Personal Context project, paper, or post-mortem for human review
+labels: ["catalog-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We strictly curate **pure Personal Context** systems (capture, local/personal memory engines, context compilers, empirical consumption evidence, and failure modes). General agent frameworks and generic RAG tutorials are out of scope.
+  - type: input
+    id: name
+    attributes:
+      label: Project / Paper Name
+      placeholder: e.g. Promnesia
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Primary URL (GitHub repo, arXiv paper, or primary source)
+      placeholder: https://github.com/...
+    validations:
+      required: true
+  - type: checkboxes
+    id: stages
+    attributes:
+      label: Which stages of the 4-Stage Personal Memory Loop does it cover?
+      options:
+        - label: "01 · Collect Context (capture / lifelogging)"
+        - label: "02 · Distill Memory (indexing / compiling / storing)"
+        - label: "03 · Consume Memory (retrieval / MCP / overlays / proactive)"
+        - label: "04 · Update Memory (decay / bi-temporal / consolidation / rot)"
+  - type: dropdown
+    id: local_first
+    attributes:
+      label: Local-First Posture
+      options:
+        - "Yes (fully local / self-hosted)"
+        - "Hybrid"
+        - "Cloud"
+        - "N/A (paper / spec)"
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why does this belong in the catalog?
+      description: Objective 1–2 sentence summary and what makes its architecture or evidence distinctive.
+    validations:
+      required: true
