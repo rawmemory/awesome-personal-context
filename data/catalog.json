@@ -1904,6 +1904,57 @@
       "source_type": "github",
       "discovered_at": "2026-12-13",
       "published_at": "2026-12-13"
+    },
+    {
+      "id": "labazhou2024-memexa",
+      "title": "memexa",
+      "repo": "labazhou2024/memexa",
+      "url": "https://github.com/labazhou2024/memexa",
+      "secondary_url": "https://memexa.cn",
+      "secondary_label": "Site",
+      "category": "memory",
+      "stages": [
+        "distill"
+      ],
+      "kind": "github",
+      "summary": "A traceable personal memory layer that carries verified state across apps, models, and AI agents.",
+      "why_it_matters": "",
+      "channels": "",
+      "local_first": "hybrid",
+      "storage": "",
+      "license": "Apache-2.0",
+      "status": "active",
+      "stars": 62,
+      "metric_label": "",
+      "source_type": "github",
+      "discovered_at": "2026-12-14",
+      "published_at": "2026-12-14"
+    },
+    {
+      "id": "zapyap-com-note67",
+      "title": "note67",
+      "repo": "ZapYap-com/note67",
+      "url": "https://github.com/ZapYap-com/note67",
+      "secondary_url": "https://note67.com",
+      "secondary_label": "Site",
+      "category": "capture",
+      "stages": [
+        "collect",
+        "consume"
+      ],
+      "kind": "github",
+      "summary": "A private, local meeting notes assistant. Capture audio, transcribe locally with Whisper, and generate AI-powered summaries — all on your device.",
+      "why_it_matters": "",
+      "channels": "",
+      "local_first": "hybrid",
+      "storage": "",
+      "license": "AGPL-3.0",
+      "status": "active",
+      "stars": 230,
+      "metric_label": "",
+      "source_type": "github",
+      "discovered_at": "2026-12-14",
+      "published_at": "2026-12-14"
     }
   ]
 }

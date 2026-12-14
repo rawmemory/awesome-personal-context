@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://awesome.re"><img src="https://awesome.re/badge.svg" alt="Awesome" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg" alt="License: CC0-1.0" /></a>
-  <img src="https://img.shields.io/badge/Reviewed_Entries-73-10b981.svg" alt="Reviewed Entries" />
+  <img src="https://img.shields.io/badge/Reviewed_Entries-75-10b981.svg" alt="Reviewed Entries" />
   <img src="https://img.shields.io/badge/Updated-2026--12--14-1f2937.svg" alt="Last Updated" />
 </p>
 
@@ -33,9 +33,9 @@ A strictly curated, human-reviewed catalog of **pure Personal Context** systems 
 
 | Stage | Systems Covered | Focus |
 | :--- | ---: | :--- |
-| **`01` · Collect Context** | 24 | Capture raw personal signals across screen, audio, meetings, browser, location, bookmarks, and wearables. |
-| **`02` · Distill Memory** | 51 | Compile and store raw streams into durable memory: Markdown, SQLite, graphs, wikis, profiles, and packs. |
-| **`03` · Consume Memory** | 50 | Turn stored memory into utility: hybrid recall, MCP/CLI serving, proactive push, overlays, and ranking. |
+| **`01` · Collect Context** | 25 | Capture raw personal signals across screen, audio, meetings, browser, location, bookmarks, and wearables. |
+| **`02` · Distill Memory** | 52 | Compile and store raw streams into durable memory: Markdown, SQLite, graphs, wikis, profiles, and packs. |
+| **`03` · Consume Memory** | 51 | Turn stored memory into utility: hybrid recall, MCP/CLI serving, proactive push, overlays, and ranking. |
 | **`04` · Update Memory** | 25 | Keep memory accurate over time: bi-temporal invalidation, decay, Git diff versioning, self-evolution, and rot diagnostics. |
 
 > In the tables below, the **Loop** column shows which stages each entry covers: `01` Collect · `02` Distill · `03` Consume · `04` Update.
@@ -53,8 +53,8 @@ Most "context" and "memory" lists mix in general agent frameworks, chat apps, an
 
 ## Contents
 
-- [Capture & Lifelogging](#capture-lifelogging) (12)
-- [Pure Context & Memory Engines](#pure-context-memory-engines) (29)
+- [Capture & Lifelogging](#capture-lifelogging) (13)
+- [Pure Context & Memory Engines](#pure-context-memory-engines) (30)
 - [Knowledge, Wiki & Code Context Compilers](#knowledge-wiki-code-context-compilers) (11)
 - [Context Protocols, Compression & Diagnostics](#context-protocols-compression-diagnostics) (3)
 - [Holistic Context Consumption (Scenarios & Evidence)](#holistic-context-consumption-scenarios-evidence) (10)
@@ -65,12 +65,12 @@ Most "context" and "memory" lists mix in general agent frameworks, chat apps, an
 
 ## Recently Reviewed Highlights
 
+- **[note67](https://github.com/ZapYap-com/note67)** · [Site](https://note67.com) (230★ · `01` `03`) — A private, local meeting notes assistant. Capture audio, transcribe locally with Whisper, and generate AI-powered summa…
+- **[memexa](https://github.com/labazhou2024/memexa)** · [Site](https://memexa.cn) (62★ · `02`) — A traceable personal memory layer that carries verified state across apps, models, and AI agents.
 - **[TencentDB-Agent-Memory](https://github.com/TencentCloud/TencentDB-Agent-Memory)** · [Site](https://tencentdb-agent-memory.com/) (31,496★ · `02`) — TencentDB Agent Memory is a team-level memory hub for AI Agents — turning conversations, docs, and code into four reusa…
 - **[claude-obsidian](https://github.com/AgriciDaniel/claude-obsidian)** · [Site](skool.com/ai-marketing-hub-pro) (17,135★ · `02`) — Self-organizing AI second brain for Obsidian + Claude Code. Drop any source and Claude reads, links, and files it into…
 - **[billion-context](https://github.com/ranxianglei/billion-context)** (9,364★ · `02`) — A context-compression plugin for month-long single sessions (billions of tokens)  and small context windows (a 100K con…
 - **[llm-wiki-agent](https://github.com/SamurAIGPT/llm-wiki-agent)** (3,795★ · `02`) — A personal knowledge base that builds and maintains itself. Drop in sources — Claude (or Codex/Gemini) reads them, extr…
-- **[llm-wiki-compiler](https://github.com/atomicstrata/llm-wiki-compiler)** · [Site](https://llmwiki.atomicstrata.ai) (2,326★ · `02`) — The knowledge compiler. Raw sources in, interlinked wiki out. Inspired by Karpathy's LLM Wiki pattern.
-- **[iai-personal-memory-engine](https://github.com/CodeAbra/iai-personal-memory-engine)** (931★ · `02` `04`) — A cyber brain for your AI. It never forgets a detail, remembers exactly what you said, and learns how you work over tim…
 
 ---
 
@@ -90,6 +90,7 @@ Most "context" and "memory" lists mix in general agent frameworks, chat apps, an
 | **[Promnesia](https://github.com/karlicoss/promnesia)** · [Site](https://beepb00p.xyz/promnesia.html) | 1,920★ | `01` `03` | Yes | Browser Overlay over Personal History · Local SQLite | Active | Another piece of your extended mind **Note**: Rare example of zero-prompt in-situ consumption: surfaces where you previously read or discussed the exact URL you are visiting. |
 | **[Overland-iOS](https://github.com/aaronpk/Overland-iOS)** · [Site](https://overland.p3k.app) | 755★ | `01` | Yes | iOS Background GPS · Self-hosted Endpoint | Active | 📌 GPS logger for iOS devices **Note**: Lightweight open-source iOS background location sensor. |
 | **[ScreenMind](https://github.com/ayushh0110/ScreenMind)** · [Site](https://screenmind.space/) | 250★ | `01` `02` `03` | Yes | — | Active | AI-powered screen memory — captures, analyzes, and lets you search/chat your screen history. Powered by Gemma 4 . 100% local, 100% private. |
+| **[note67](https://github.com/ZapYap-com/note67)** · [Site](https://note67.com) | 230★ | `01` `03` | Hybrid | — | Active | A private, local meeting notes assistant. Capture audio, transcribe locally with Whisper, and generate AI-powered summaries — all on your device. |
 | **[Granola (Desktop + Apple Watch)](https://www.granola.ai/blog/granola-for-apple-watch)** · [HN](https://news.ycombinator.com/item?id=49089026) | — | `01` `02` | Hybrid | Meetings + Apple Watch · Commercial Cloud + Local Audio | Active | Botless meeting notepad combining sparse user bullet notes with local system audio — expanded in July 2026 to offline Apple Watch voice capture. **Note**: Commercial proof that augmenting user intent (rough notes) with ambient audio outperforms raw full-transcript dumps. |
 | **[Hyprnote (YC S25)](https://news.ycombinator.com/item?id=44725306)** | Launch HN 270 pts | `01` `02` | Yes | Local Meetings · Local | Active | Open-source local-first AI meeting notetaker (Launch HN 270 pts / 180 comments). **Note**: Strong HN reception validates privacy-sensitive meeting capture without bots. |
 
@@ -126,6 +127,7 @@ Most "context" and "memory" lists mix in general agent frameworks, chat apps, an
 | **[link](https://github.com/gowtham0992/link)** · [Site](https://gowtham0992.github.io/link/) | 232★ | `02` `03` | Hybrid | — | Active | Local personal memory for LLM agents |
 | **[mem-labs-workspace](https://github.com/cherquiaaron6-pixel/mem-labs-workspace)** | 119★ | `02` `03` | Hybrid | — | Active | Mem Labs Workspace: Searchable Personal Memory and Tagging for Windows |
 | **[EverMe](https://github.com/EverMind-AI/EverMe)** · [Site](https://evermind.ai/everme) | 86★ | `03` `04` | Hybrid | — | Active | Open-source CLI and Agent plugin suite for EverMe — cross-device, cross-Agent personal memory for AI Agents. |
+| **[memexa](https://github.com/labazhou2024/memexa)** · [Site](https://memexa.cn) | 62★ | `02` | Hybrid | — | Active | A traceable personal memory layer that carries verified state across apps, models, and AI agents. |
 | **[Raw Memory](https://github.com/rawmemory/raw-memory)** · [Site](https://rawmemory.app) | 1★ | `01` `02` `03` `04` | Yes | Multi-channel Desktop + Vault · Local SQLite + Markdown + Vault | Active | Local-first personal raw data capture and evidence-gated AI memory engine (L0–L4 tiered vault, Touch ID blind grants, Hybrid BM25+RRF, 47-token CLI / Lite MCP). **Note**: Maintainer's own project — listed under identical objective criteria; combines multi-channel personal capture with tiered privacy vault. |
 | **[Hyperspell](https://www.hyperspell.com)** · [GitHub Org](https://github.com/orgs/hyperspell/repositories) | — | `01` `02` `03` | Cloud | Gmail / Slack / Notion / Cal · Managed Cloud | Active | Cloud-connected personal context layer aggregating Gmail, Slack, Notion, and Calendar into a unified agent query API. **Note**: Representative cloud-OAuth aggregation model contrasting with local-first architectures. |
 
