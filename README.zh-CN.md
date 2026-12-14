@@ -1,6 +1,10 @@
 <p align="center">
   <a href="https://github.com/rawmemory/awesome-personal-context">
-    <img src="assets/awesome-personal-context-banner.png" alt="Awesome Personal Context — 四阶段个人上下文精选图谱" width="100%" />
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/awesome-personal-context-banner-dark.png" />
+      <source media="(prefers-color-scheme: light)" srcset="assets/awesome-personal-context-banner-light.png" />
+      <img src="assets/awesome-personal-context-banner.png" alt="Awesome Personal Context — 四阶段个人上下文精选图谱" width="100%" />
+    </picture>
   </a>
 </p>
 
